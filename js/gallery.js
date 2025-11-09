@@ -64,6 +64,7 @@ const images = [
     },
 ];
 
+
 const gallery = document.querySelector('.gallery');
 const galleryMarkup = images
     .map(
@@ -82,26 +83,37 @@ const galleryMarkup = images
   `
     )
     .join('');
+
 gallery.innerHTML = galleryMarkup;
+
 gallery.addEventListener('click', onGalleryClick);
+
 function onGalleryClick(evt) {
-    const link = evt.target.closest('.gallery-link');
-    if (!link) return;
+    const target = evt.target;
+
+    if (target.nodeName !== 'IMG' || !target.classList.contains('gallery-image')) {
+        return;
+    }
+
     evt.preventDefault();
-    const img = link.querySelector('.gallery-image');
-    if (!img) return;
-    const largeSrc = img.dataset.source;
-    const altText = img.alt || '';
+
+    const largeSrc = target.dataset.source;
+    const altText = target.alt || '';
+
     if (!largeSrc) return;
+
     const instance = basicLightbox.create(
         `<img src="${largeSrc}" alt="${altText}" style="max-width:90vw; max-height:90vh;">`
     );
+
     instance.show();
+
     function onEsc(e) {
         if (e.key === 'Escape') {
             instance.close();
             document.removeEventListener('keydown', onEsc);
         }
     }
+
     document.addEventListener('keydown', onEsc);
 }
